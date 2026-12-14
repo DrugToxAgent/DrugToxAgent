@@ -1,0 +1,51 @@
+# DrugToxAgent — single source of truth for Python dependencies.
+#
+# Usage:
+#   pip install -e .            # editable install (all runtime deps)
+#   pip install -e ".[dev]"     # include pytest / test tooling
+#   conda env create -f environment.yaml   # conda users (installs rdkit via conda-forge)
+#
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "drugtoxagent"
+version = "0.1.0"
+description = "A virtual pharmacologist for toxicity prediction, cross-evidence arbitration, and molecular redesign across bioactive small molecules"
+requires-python = ">=3.10"
+dependencies = [
+    "langgraph>=0.2.28,<0.5",
+    "langchain-core>=0.3",
+    "rdkit>=2024.03",
+    "python-dotenv>=1.0",
+    "pyyaml>=6.0",
+    "requests>=2.31",
+    "numpy>=1.26",
+    "scikit-learn>=1.4",
+    "matplotlib>=3.8",
+    "Pillow>=10.0",
+    "reportlab>=4.0",
+    "duckdb>=1.0",
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.27",
+    "pydantic>=2.5",
+    "typing-extensions>=4.8",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "httpx>=0.26",
+    "pytest-asyncio>=0.24",
+]
+viz = [
+    "py3Dmol>=2.1",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --tb=short"
+
+[tool.setuptools.packages.find]
+include = ["agents*", "tools*", "models*", "utils*", "web*"]

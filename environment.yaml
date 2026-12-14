@@ -1,0 +1,10 @@
+name: drugtoxagent
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.10
+  - rdkit>=2024.03           # conda-forge recommended (faster, CUDA support)
+  - pip>=23
+  - pip:
+      - "-e ."               # installs all deps from pyproject.toml

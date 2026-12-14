@@ -1,0 +1,30 @@
+:root {
+  --bg: #0f172a;
+  --bg-subtle: #1a2438;
+  --bg-card: #1e293b;
+  --border: #1e293b;
+  --border-strong: #2a3a55;
+  --text: #d1d9e6;
+  --text-muted: #6b7689;
+  --text-dim: #4a5468;
+  --accent: #7b8fa8;
+  --accent-secondary: #9088a5;
+  --accent-warm: #b09370;
+  --risk-high: #c97a7a;
+  --risk-moderate: #c4a455;
+  --risk-low: #7a9c82;
+
+  --font-serif: "Times New Roman", Times, "Source Serif Pro", "Liberation Serif", serif;
+  --font-cn: "STKaiti", "KaiTi", "楷体", "AR PL UKai CN", serif;
+  --font-mono: "Times New Roman", Times, serif;
+
+  --num-features: "lnum" 1, "tnum" 1;
+  --num-variant: lining-nums tabular-nums;
+
+  --hairline: 1px solid var(--border);
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-pill: 10px;
+  --content-max: 1200px;
+  --case-content-max: 880px;
+}

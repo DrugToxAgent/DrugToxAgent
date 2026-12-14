@@ -1,0 +1,194 @@
+.simg-evidence {
+  margin-top: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  padding-top: 20px;
+}
+
+.simg-evidence-head,
+.simg-chart-actions,
+.simg-audit-strip {
+  display: flex;
+  align-items: center;
+}
+
+.simg-evidence-head {
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.simg-evidence-head h2 {
+  margin: 4px 0 0;
+  font-size: 20px;
+}
+
+.simg-status {
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.simg-status.is-ready { color: #62c991; }
+.simg-status.is-error,
+.simg-status.is-timeout { color: #f0b15c; }
+.simg-status.is-unsupported,
+.simg-status.is-unavailable { color: #aeb9c8; }
+
+.simg-audit-strip {
+  flex-wrap: wrap;
+  gap: 1px;
+  margin-top: 14px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.simg-audit-strip span {
+  display: grid;
+  min-width: 112px;
+  flex: 1 1 112px;
+  gap: 2px;
+  padding: 9px 12px;
+  background: #172132;
+  color: #eef3f8;
+  font-size: 12px;
+}
+
+.simg-audit-strip b {
+  color: #8fa0b6;
+  font-size: 9px;
+  text-transform: uppercase;
+}
+
+.simg-warnings {
+  margin: 12px 0 0;
+  padding: 10px 14px 10px 32px;
+  border-left: 3px solid #d19a43;
+  background: rgba(209, 154, 67, 0.09);
+  color: #d8dee7;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.simg-reference {
+  margin-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding-top: 16px;
+}
+
+.simg-reference-heading,
+.simg-reference-figure-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.simg-reference-heading h3,
+.simg-reference-figure-head h4 {
+  margin: 3px 0 0;
+  color: #f2f5f8;
+}
+
+.simg-reference-heading h3 { font-size: 16px; }
+.simg-reference-heading > span,
+.simg-reference-figure-head span { color: #8fa0b6; font-size: 11px; }
+
+.simg-reference-list {
+  display: grid;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.simg-reference-figure {
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 6px;
+  background: #111a28;
+}
+
+.simg-reference-figure-head {
+  align-items: center;
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.simg-reference-figure-head h4 { font-size: 14px; }
+.simg-reference-figure-head span { display: block; margin-top: 3px; }
+
+.simg-reference-canvas {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  min-height: 280px;
+  max-height: 760px;
+  padding: 12px;
+  background: #fff;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.simg-reference-canvas:active { cursor: grabbing; }
+
+.simg-reference-image {
+  display: block;
+  width: min(100%, 900px);
+  height: auto;
+  transform-origin: center center;
+  transition: transform 120ms ease-out;
+  will-change: transform;
+}
+
+.simg-chart-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 5px;
+}
+
+.simg-chart-actions button {
+  min-width: 32px;
+  height: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  padding: 0 8px;
+  background: #202c3d;
+  color: #f2f5f8;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.simg-chart-actions button:hover,
+.simg-chart-actions button:focus-visible {
+  border-color: #65bdb6;
+  background: #26384a;
+}
+
+.simg-degraded {
+  margin-top: 14px;
+  border: 1px dashed rgba(255, 255, 255, 0.22);
+  padding: 14px;
+  color: #aeb9c8;
+  font-size: 12px;
+}
+
+.simg-provenance { margin-top: 12px; color: #9eacbd; font-size: 11px; }
+.simg-provenance summary { cursor: pointer; }
+.simg-provenance dl { display: grid; gap: 4px; margin: 8px 0 0; }
+.simg-provenance dl div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 8px; }
+.simg-provenance dt,
+.simg-provenance dd { margin: 0; overflow-wrap: anywhere; }
+.simg-provenance dt { color: #748499; }
+
+@media (max-width: 720px) {
+  .simg-evidence-head { align-items: flex-start; }
+  .simg-chart-actions { justify-content: flex-start; }
+}
+
+@media (max-width: 440px) {
+  .simg-evidence-head { flex-direction: column; }
+  .simg-provenance dl div { grid-template-columns: 1fr; gap: 1px; }
+  .simg-reference-figure-head { align-items: flex-start; flex-direction: column; }
+  .simg-reference-canvas { min-height: 220px; padding: 6px; }
+}

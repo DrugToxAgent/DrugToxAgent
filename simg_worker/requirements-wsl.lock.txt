@@ -1,0 +1,19 @@
+--extra-index-url https://download.pytorch.org/whl/cu128
+
+torch==2.11.0+cu128
+torchvision==0.26.0+cu128
+torch-geometric==2.7.0
+pytorch-lightning==2.5.2
+numpy==1.26.4
+scipy==1.15.3
+matplotlib==3.10.8
+networkx==3.4.2
+pillow==11.1.0
+rdkit==2025.3.5
+joblib==1.5.3
+tqdm==4.67.3
+fastapi==0.116.1
+uvicorn==0.35.0
+pydantic==2.11.7
+httpx==0.28.1
+pytest==8.4.1

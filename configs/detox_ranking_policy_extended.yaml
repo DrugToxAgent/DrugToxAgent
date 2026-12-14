@@ -1,0 +1,193 @@
+# Extended detox ranking policy: fixed five-endpoint panel plus optional
+# endpoints (reproductive / developmental / neurotoxicity) that the
+# LLM-selected target flow may promote to ranking objectives.
+#
+# The fixed panel rows are byte-identical to detox-ranking-v1 so policy
+# hashes stay comparable; only policy_id, optional_endpoints, and the extra
+# endpoint rows differ. Optional rows are single-source (DeepToxLab) with
+# critical_when_not_targeted: false — runs that do not target them are
+# unaffected (they never enter mandatory endpoints, rosters, or hashes).
+policy_id: detox-ranking-v2-extended
+calibration_status: uncalibrated_engineering_seed
+fixed_endpoints: [hepatotoxicity, herg, ames, carcinogenicity, respiratory_toxicity]
+optional_endpoints: [reproductive_toxicity, developmental_toxicity, neurotoxicity]
+model_identity:
+  require_same_adapter_contract_version: true
+  require_same_route: true
+  require_same_response_schema_hash: true
+  allow_unreported_upstream_model_version: true
+endpoint_aliases:
+  dili: hepatotoxicity
+  hepatotoxicity: hepatotoxicity
+  hepatotoxicity_i: hepatotoxicity
+  hepatotoxicity_ii: hepatotoxicity
+  human_hepatotoxicity: hepatotoxicity
+  liver_injury: hepatotoxicity
+  liver_injury_i: hepatotoxicity
+  liver_injury_ii: hepatotoxicity
+  herg: herg
+  herg_inhibitor: herg
+  herg_inhibitor_10_um: herg
+  herg_i: herg
+  herg_ii: herg
+  herg_iii: herg
+  ames: ames
+  mutagenicity: ames
+  carcinogenesis: carcinogenicity
+  carcinogen: carcinogenicity
+  respiratory toxicity: respiratory_toxicity
+  respiratory disease: respiratory_toxicity
+  respiratory_disorders: respiratory_toxicity
+  reproductive: reproductive_toxicity
+  reproductive_toxicity: reproductive_toxicity
+  reprotox: reproductive_toxicity
+  生殖毒性: reproductive_toxicity
+  developmental: developmental_toxicity
+  developmental_toxicity: developmental_toxicity
+  dev_tox: developmental_toxicity
+  发育毒性: developmental_toxicity
+  neurotoxicity: neurotoxicity
+  神经毒性: neurotoxicity
+composite_resolver:
+  resolver_id: detox-default-composites-v1
+  registry_snapshot_required: true
+  reduction: max_risk
+  reject_unlisted_components: true
+  endpoint_components:
+    hepatotoxicity:
+      ADMETlab 3.0: [hepatotoxicity, human_hepatotoxicity, dili]
+      DeepToxLab: [hepatotoxicity, dili]
+      ProTox-3.0: [dili, hepatotoxicity, hepatotoxicity_i, hepatotoxicity_ii]
+      toxCSM: [liver_injury_i, liver_injury_ii]
+    herg:
+      ADMETlab 3.0: [herg, herg_inhibitor, herg_inhibitor_10_um]
+      DeepToxLab: [herg_i, herg_ii, herg_iii]
+      toxCSM: [herg_i, herg_ii]
+    ames:
+      ADMETlab 3.0: [ames, ames_mutagenicity]
+      DeepToxLab: [ames_ta97, ames_ta97_plus_s9, ames_ta98, ames_ta98_plus_s9, ames_ta100, ames_ta100_plus_s9, ames_ta102, ames_ta102_plus_s9, ames_ta104, ames_ta104_plus_s9, ames_ta137_plus_s9, ames_ta1535, ames_ta1535_plus_s9, ames_ta1537, ames_ta1537_plus_s9, ames_ta1538, ames_ta1538_plus_s9]
+      toxCSM: [ames]
+    carcinogenicity:
+      ADMETlab 3.0: [carcinogenicity]
+      DeepToxLab: [carcinogenicity]
+      ProTox-3.0: [carcinogenicity]
+      toxCSM: [carcinogenicity, carcinogenesis]
+    respiratory_toxicity:
+      ADMETlab 3.0: [respiratory_toxicity]
+      DeepToxLab: [respiratory_toxicity, respiratory_disorders]
+      ProTox-3.0: [respiratory_toxicity]
+      toxCSM: [respiratory_toxicity, respiratory_disease]
+    reproductive_toxicity:
+      DeepToxLab: [reproductive_toxicity]
+    developmental_toxicity:
+      DeepToxLab: [developmental_toxicity]
+    neurotoxicity:
+      DeepToxLab: [neurotoxicity]
+      ADMETlab 3.0: [neurotoxicity]
+      ProTox-3.0: [neurotoxicity]
+score_contract:
+  accepted_statuses: [live]
+  range: [0.0, 1.0]
+  direction: higher_is_toxic
+  accepted_raw_units: [probability, score, confidence, null]
+  reject_label_only_numeric_fallback: true
+  require_same_parent_candidate_roster: true
+source_transforms:
+  probability_identity:
+    formula: clamp_0_1_of_reported_toxic_probability
+  binary_label_confidence_to_risk:
+    positive_labels: [toxic, active, positive, "1", yes, true]
+    negative_labels: [safe, inactive, negative, "0", no, false]
+    positive_formula: confidence
+    negative_formula: 1_minus_confidence
+    unknown_label: reject
+profiles:
+  probability_delta:
+    target_gate: robust_delta_strictly_greater_than_0
+    target_desirability: clamp_0_1_of_positive_robust_delta
+    critical_worsening_tolerance: 0.0
+endpoints:
+  hepatotoxicity:
+    source_candidates:
+      - {id: ADMETlab 3.0, transform: probability_identity}
+      - {id: DeepToxLab, transform: probability_identity}
+      - {id: ProTox-3.0, transform: binary_label_confidence_to_risk}
+      - {id: toxCSM, transform: binary_label_confidence_to_risk}
+    required_source_count: 2
+    source_weights: equal
+    profile: probability_delta
+    objective_priority: 3.0
+    critical_when_not_targeted: true
+  herg:
+    source_candidates:
+      - {id: ADMETlab 3.0, transform: probability_identity}
+      - {id: DeepToxLab, transform: probability_identity}
+      - {id: toxCSM, transform: binary_label_confidence_to_risk}
+    required_source_count: 2
+    source_weights: equal
+    profile: probability_delta
+    objective_priority: 3.0
+    critical_when_not_targeted: true
+  ames:
+    source_candidates:
+      - {id: ADMETlab 3.0, transform: probability_identity}
+      - {id: DeepToxLab, transform: probability_identity}
+      - {id: toxCSM, transform: binary_label_confidence_to_risk}
+    required_source_count: 2
+    source_weights: equal
+    profile: probability_delta
+    objective_priority: 3.0
+    critical_when_not_targeted: true
+  carcinogenicity:
+    source_candidates:
+      - {id: ADMETlab 3.0, transform: probability_identity}
+      - {id: DeepToxLab, transform: probability_identity}
+      - {id: ProTox-3.0, transform: binary_label_confidence_to_risk}
+      - {id: toxCSM, transform: binary_label_confidence_to_risk}
+    required_source_count: 2
+    source_weights: equal
+    profile: probability_delta
+    objective_priority: 3.0
+    critical_when_not_targeted: true
+  respiratory_toxicity:
+    source_candidates:
+      - {id: ADMETlab 3.0, transform: probability_identity}
+      - {id: DeepToxLab, transform: probability_identity}
+      - {id: ProTox-3.0, transform: binary_label_confidence_to_risk}
+      - {id: toxCSM, transform: binary_label_confidence_to_risk}
+    required_source_count: 2
+    source_weights: equal
+    profile: probability_delta
+    objective_priority: 3.0
+    critical_when_not_targeted: true
+  reproductive_toxicity:
+    source_candidates:
+      - {id: DeepToxLab, transform: probability_identity}
+    required_source_count: 1
+    source_weights: equal
+    profile: probability_delta
+    objective_priority: 3.0
+    critical_when_not_targeted: false
+  developmental_toxicity:
+    source_candidates:
+      - {id: DeepToxLab, transform: probability_identity}
+    required_source_count: 1
+    source_weights: equal
+    profile: probability_delta
+    objective_priority: 3.0
+    critical_when_not_targeted: false
+  neurotoxicity:
+    source_candidates:
+      - {id: ADMETlab 3.0, transform: probability_identity}
+      - {id: DeepToxLab, transform: probability_identity}
+      - {id: ProTox-3.0, transform: binary_label_confidence_to_risk}
+    required_source_count: 2
+    source_weights: equal
+    profile: probability_delta
+    objective_priority: 3.0
+    critical_when_not_targeted: false
+chemistry_desirability:
+  scaffold_retention: identity_0_1
+  parent_similarity: identity_0_1
+  qed: identity_0_1
+  sa: clamp_0_1_of_6_minus_sa_over_5

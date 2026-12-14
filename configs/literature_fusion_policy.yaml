@@ -1,0 +1,56 @@
+# Literature evidence fusion policy — maps extracted literature evidence to
+# virtual-tool votes that join the per-endpoint score pool.
+# Any change to scoring/weights MUST bump policy_id and invalidate downstream hashes.
+
+policy_id: "literature-fusion-v1.2"
+
+# Score assigned per evidence tier (0-1, higher = more toxic), with the
+# uncertainty band used for the bounded adjustment below.
+evidence_tier_scores:
+  in_vivo_quantitative: 0.85      # animal LD50/NOAEL measured values
+  clinical_signal: 0.80           # clinical reports, post-market withdrawal
+  in_vitro_quantitative: 0.65     # IC50/EC50 below endpoint potency threshold
+  mention_only: 0.50              # toxicity mentioned, no quantitative value
+  # Explicit negative evidence ("does not inhibit hERG") contributes a
+  # counter-vote rather than being dropped.
+  negative_evidence_score: 0.15
+
+# Vote weight inside the endpoint score pool (tools each carry vote 1.0).
+vote_weights:
+  quantitative_evidence: 1.0      # in_vivo_quantitative / clinical_signal / in_vitro_quantitative
+  mention_only: 0.5
+  negative_evidence: 0.5
+
+# Pool bounding: mention/negative votes are clamped into
+# [pool_min - slack, pool_max + slack] on BOTH sides.
+# Quantitative/clinical votes are clamped on the LOWER side only — they may
+# exceed the pool upper bound ("rescue"): literature exists precisely to catch
+# toxicity the tools miss. The consensus debate is the second gate for rescues.
+pool_bounds_slack: 0.15
+quant_tier_upper_clamp: false
+
+# Literature votes are exempt from LLM outlier removal; downstream consensus
+# may down-weight them but never exclude them.
+outlier_removal_exempt: true
+
+# Literature votes never count toward tool_count (coverage semantics stay pure).
+counts_toward_tool_count: false
+
+# Minimum independent quantitative records before a quantitative vote is
+# promoted from half-weight to full weight when records disagree on direction.
+min_records_for_full_weight: 2
+
+# Deterministic label mapping for reporting parity with real tools.
+label_thresholds:
+  high: 0.5
+  moderate: 0.3
+
+# Dilution guard: when the tools strongly agree (tool consensus), the
+# literature vote is scaled down so a single side record cannot drag an
+# already-confident panel. Consensus = max agreement with the pool majority
+# side, computed as 1 - normalized spread (range / 2) of tool scores.
+tool_consensus_dilution:
+  enabled: true
+  full_vote_below_consensus: 0.9     # tool consensus < 0.9 -> full vote
+  min_vote_multiplier: 0.25          # consensus == 1.0 -> vote scaled to 25%
+  multiplier_curve: linear           # linear between the two anchors

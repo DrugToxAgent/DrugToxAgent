@@ -1,0 +1,109 @@
+# DrugToxAgent system configuration
+# Values here override defaults hardcoded in the respective modules.
+
+llm:
+  model: "glm-4.7"
+  base_url: "https://openrouter.ai/api/v1"
+  max_tokens: 2048
+  temperature: 0.3
+  max_retries: 3
+  timeout: 60
+
+# Target-only fast path for bulk screening (also: --target-only / --no-target-only).
+# When enabled, only the requested endpoints are predicted: the fixed five-endpoint
+# panel, the structure optics (3D conformers / docking / SIMG), curated reference
+# lookups, the HITL review, the ADMETopt optimization pipeline and the blackboard
+# JSON rewrites are skipped. Structure alerts, the literature branch, the conflict
+# debate and the literature vote stay on.
+toxicity:
+  target_only: false
+  # Risk cut-off used to turn the aggregated [0, 1] score into a binary call.
+  binary_threshold: 0.5
+
+# Literature branch. Only honoured in target-only mode; the full pipeline always
+# keeps it. Setting enabled: false is the explicit max-speed opt-out and removes
+# the literature vote from the final binary call (also: --no-literature).
+literature:
+  enabled: true
+
+detox_optimization:
+  enabled: true
+  admetopt:
+    enabled: true
+    mode: "manual_import"
+    base_url: "https://lmmd.ecust.edu.cn/admetsar2/admetopt/"
+    poll_interval_seconds: 5
+    timeout_seconds: 180
+    allow_external_submission: false
+    raw_response_cache_dir: "data/admetopt_cache"
+    max_retries: 3
+  policy:
+    path: "configs/detox_ranking_policy.yaml"
+    expected_policy_id: "detox-ranking-v1"
+  preselection:
+    evaluation_k: 10
+    protected_scaffold_source: "parent_murcko_minus_replaceable_region"
+    explicit_scaffold_requires_exact_match: true
+    min_protected_heavy_atoms: 4
+    min_inferred_scaffold_coverage: 0.8
+    min_parent_similarity: 0.35
+    max_sa: 6.0
+  toxicity_evaluation:
+    candidate_mode: true
+    concurrency: 3
+    require_live_mandatory_endpoints: true
+    outlier_removal:
+      enabled: true
+      min_valid_tools_per_endpoint: 3
+      min_kept_tools_per_endpoint: 2
+      prompt_id: "toxicity-outlier-screening-v1"
+    applicability_domain_waiver:
+      approved: true
+      waiver_id: "toxicity-adapters-live-unknown-domain-v1"
+      approval_reference: "detox-ranking-v1-engineering-policy"
+      rationale: "The live adapters expose live provenance and contract-valid scores but do not expose a native applicability-domain field; raw unknown status is retained and accepted only under this explicit, hashed waiver."
+      allowed_statuses: ["unknown"]
+      sources: ["ADMETlab 3.0", "DeepToxLab", "ProTox-3.0", "toxCSM"]
+  ranking:
+    method: "constrained_pareto_weighted_geomean"
+    recommendation_k: 5
+    lambda_disagreement: 0.5
+    utility_tie_tolerance: 0.000001
+    target_endpoints_source: "initial_toxicity_consensus"
+    mandatory_endpoints_source: "target_plus_critical_endpoints"
+    portfolio_quality_weight: 0.75
+    portfolio_similarity_ceiling: 0.85
+    weights:
+      toxicity_improvement: 0.5
+      efficacy_proxy: 0.3
+      developability: 0.2
+  solubility:
+    enabled: false
+    provider: "admetsar2"
+    endpoint: "ws"
+    base_url: "https://lmmd.ecust.edu.cn/admetsar2/result/"
+    batch_size: 20
+    timeout_seconds: 30
+    max_retries: 3
+    retry_backoff_seconds: 1
+    poll_interval_seconds: 2
+    poll_max_attempts: 60
+    raw_response_cache_dir: "data/solubility_cache"
+    cache_enabled: true
+    fallback_provider: "rdkit_esol"
+    fallback_formula_version: "esol_rdkit_refit_v1"
+    hard_min_logS: null
+    normalization:
+      method: "decimal_logistic_v1"
+      c_abs: -3.0
+      s_abs: 1.0
+      s_delta: 1.0
+      d_floor: 0.10
+    enabled_group_weights:
+      toxicity_improvement: 0.50
+      efficacy_proxy: 0.30
+      developability: 0.15
+      solubility: 0.05
+    within_group_weights:
+      absolute_logS: 0.80
+      delta_logS: 0.20

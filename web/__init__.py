@@ -1,0 +1,1 @@
+"""DrugToxAgent web platform."""

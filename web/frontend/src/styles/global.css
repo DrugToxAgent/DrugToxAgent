@@ -1,0 +1,361 @@
+@import "./tokens.css";
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-feature-settings: var(--num-features);
+  font-variant-numeric: var(--num-variant);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+input,
+textarea {
+  font-family: var(--font-serif);
+  background: var(--bg-subtle);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+}
+
+code {
+  font-family: var(--font-mono);
+}
+
+.cn {
+  font-family: var(--font-cn);
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.accent {
+  color: var(--accent);
+}
+
+.section-num {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.hairline {
+  border: var(--hairline);
+}
+
+.case-page-shell {
+  display: grid;
+  grid-template-columns: minmax(0, var(--case-content-max)) 190px;
+  gap: 28px;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.case-page-shell > * {
+  min-width: 0;
+}
+
+.case-page-sections {
+  display: grid;
+  gap: 22px;
+  margin-top: 22px;
+}
+
+.case-page-sections > * {
+  min-width: 0;
+}
+
+.sticky-outline {
+  position: sticky;
+  top: 68px;
+  align-self: start;
+  border-left: var(--hairline);
+  padding-left: 14px;
+  min-width: 160px;
+}
+
+.overview-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.95fr) minmax(0, 1.05fr);
+  gap: 18px;
+  align-items: start;
+  margin-top: 8px;
+}
+
+.overview-layout > * {
+  min-width: 0;
+}
+
+.overview-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.descriptor-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.readable-copy {
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.readable-meta {
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.readable-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: var(--hairline);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.readable-table th,
+.readable-table td {
+  padding: 8px 10px;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.readable-table thead tr {
+  background: var(--bg-subtle);
+}
+
+.readable-table tbody tr {
+  border-top: var(--hairline);
+}
+
+.structured-summary {
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.structured-summary__prose {
+  display: grid;
+  gap: 6px;
+}
+
+.structured-summary__prose p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.structured-summary__metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.structured-summary__metric {
+  border: var(--hairline);
+  background: var(--bg-subtle);
+  padding: 8px 10px;
+  min-width: 0;
+}
+
+.structured-summary__metric-label {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.structured-summary__metric-value {
+  margin-top: 3px;
+  font-size: 14px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.endpoint-risk-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 10px;
+}
+
+.endpoint-risk-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 10px;
+  align-items: center;
+  border: var(--hairline);
+  background: var(--bg-subtle);
+  padding: 8px 10px;
+  min-width: 0;
+}
+
+.endpoint-risk-name {
+  min-width: 0;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.endpoint-risk-detail {
+  grid-column: 1 / -1;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.toxicophore-list {
+  display: grid;
+  gap: 7px;
+}
+
+.toxicophore-list > * {
+  min-width: 0;
+}
+
+.toxicophore-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 10px;
+  align-items: start;
+  border: var(--hairline);
+  padding: 8px 10px;
+  min-width: 0;
+}
+
+.toxicophore-item__details {
+  min-width: 0;
+}
+
+.aggregated-prediction-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 10px;
+}
+
+.aggregated-prediction-card {
+  border: var(--hairline);
+  background: var(--bg-subtle);
+  padding: 12px;
+  min-width: 0;
+}
+
+.aggregated-prediction-card__header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 10px;
+  align-items: start;
+}
+
+.aggregated-prediction-card__title {
+  min-width: 0;
+}
+
+.aggregated-prediction-card__name {
+  display: block;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.aggregated-prediction-card__header > .mono {
+  justify-self: end;
+}
+
+@media (max-width: 860px) {
+  .case-page-shell {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    padding: 18px;
+  }
+
+  .sticky-outline {
+    position: static;
+    border-left: 0;
+    border-top: var(--hairline);
+    padding-left: 0;
+    padding-top: 12px;
+    min-width: 0;
+  }
+
+  .overview-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .descriptor-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.docking-svg svg {
+  display: block;
+  height: auto;
+  max-width: 100%;
+}
+
+/* Molecule SVGs from RDKit have explicit width/height attrs (e.g. 600px x 250px)
+   that don't scale to the container. Force scaling + remove the white background
+   rect that shows through on dark theme. */
+.molecule-svg-host {
+  overflow: hidden;
+}
+
+.molecule-svg-host svg {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+  max-width: 100%;
+}
+
+.molecule-svg-host > svg > rect:first-child {
+  fill: transparent !important;
+  opacity: 0 !important;
+}

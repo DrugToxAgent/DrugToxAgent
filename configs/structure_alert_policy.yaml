@@ -1,0 +1,189 @@
+# Structural alert -> endpoint mapping policy (Tier-1).
+# Maps SMARTS pattern names from tools/structure_tools.DEFAULT_SMARTS_PATTERNS
+# to (endpoint, severity) pairs with an explicit literature citation.
+# Design contract mirrors configs/literature_fusion_policy.yaml: labels come
+# ONLY from this curated, citation-backed table — the LLM never assigns them.
+#
+# Any change to mappings/severities MUST bump policy_id (identity hash is
+# recorded into the structure agent payload for provenance).
+#
+# ── Key naming space ──────────────────────────────────────────────────────
+# "endpoint" values MUST use the tool-facing names that appear as keys in
+# aggregated_predictions (FIXED_TOXICITY_ENDPOINTS in utils/toxicity_summary
+# and tools/toxicity_endpoint_registry), e.g. "dili" NOT "hepatotoxicity".
+# Conflict detection (consensus_agent.detect_conflicts) joins structure and
+# toxicity risk maps on the RAW key; normalize_endpoint() is a downstream
+# display/taxonomy concern, so writing anchored names here would silently
+# break the join.
+#
+# ── Severity calibration ─────────────────────────────────────────────────
+# high     = domain-established direct-acting alert (genotoxic alkylator /
+#            AChE inhibitor); commonly triggers conflicts vs tool votes.
+# moderate = class-level clinical signal (hydrazide/thioamide DILI, acrylate
+#            sensitization); conditional on context.
+# low      = weak/context-dependent signal; evidence visibility only.
+# Conflict semantics (consensus_agent._has_conflict): a conflict requires a
+# >=2 risk-level gap between sources, so moderate/low alerts rarely trigger
+# debates — they enrich the assessment view instead.
+#
+# ── Deliberately unmapped (false-positive-prone SMARTS, checked 2026-09) ─
+# brenk_nitroso / brenk_hydroxylamine: subgraph-matches EVERY aromatic nitro
+#   group (unconstrained N=O / NO SMARTS).
+# brenk_allylic_amine: matches amide N-H (fires on acrylamide).
+# brenk_imine: matches isocyanate N=C=O.
+# brenk_aniline / brenk_aryl_amine: fires on therapeutic anilides
+#   (acetaminophen, sulfonamides) — carcinogenicity evidence is
+#   substituent-dependent, not class-level.
+# brenk_azo: reductive cleavage evidence is strong but conditional
+#   (therapeutic azo prodrugs, e.g. sulfasalazine, are Ames-negative).
+# brenk_alkyl_halide / surechembl_halogenoalkane: promiscuous (fires on
+#   chloramphenicol and most aryl-Cl drugs).
+# brenk_quinone / catechol / resorcinol / hydroquinone: endpoints are
+#   hematotoxicity/oxidative stress — no matching quantitative endpoint.
+# surechembl_polyhalogenated / haloketone / alpha_halo_carbonyl: promiscuous.
+# surechembl_urea / carbamate / sulfonamide: drug scaffolds, not alerts.
+
+policy_id: "structure-alert-mapping-v1.0"
+
+mappings:
+  # ── Mutagenicity (ames): direct-acting / nitroreduction electrophiles ──
+  brenk_nitro_aromatic:
+    endpoints:
+      - endpoint: ames
+        severity: high
+    citation: >
+      Kazius et al., J Med Chem 2005;48:312-320 (aromatic nitro = canonical
+      mutagenicity toxicophore); Benigni & Bossa, Chem Rev 2011;111:2507-2552
+      (nitroreduction to hydroxylamine/nitroso electrophiles).
+  surechembl_nitro_heteroaromatic:
+    endpoints:
+      - endpoint: ames
+        severity: high
+    citation: >
+      Same evidence class as brenk_nitro_aromatic: Kazius et al., J Med Chem
+      2005;48:312-320; Benigni & Bossa, Chem Rev 2011;111:2507-2552.
+  brenk_epoxide:
+    endpoints:
+      - endpoint: ames
+        severity: high
+    citation: >
+      Strained epoxide ring = direct-acting alkylating electrophile; Kazius
+      et al., J Med Chem 2005;48:312-320; IARC Monographs Vol 100C (2012):
+      ethylene oxide Group 1.
+  surechembl_epoxide_substituted:
+    endpoints:
+      - endpoint: ames
+        severity: high
+    citation: >
+      Same evidence class as brenk_epoxide (Kazius 2005; IARC Vol 100C).
+  brenk_aziridine:
+    endpoints:
+      - endpoint: ames
+        severity: high
+    citation: >
+      Aziridine = strained alkylating electrophile; ICH M7(R2) guideline
+      (EMA/CHMP/ICH/83812/2024) reactive-impurity alert class; Kazius et al.,
+      J Med Chem 2005;48:312-320.
+  surechembl_alkylating_mustard:
+    endpoints:
+      - endpoint: ames
+        severity: high
+      - endpoint: carcinogenicity
+        severity: high
+    citation: >
+      Bis(2-haloethyl)amine mustards are direct-acting DNA alkylators;
+      IARC Monographs (sulfur mustard Group 1); ICH M7(R2) alkylating-agent
+      cohort logic.
+  surechembl_nitrosamine:
+    endpoints:
+      - endpoint: ames
+        severity: high
+      - endpoint: carcinogenicity
+        severity: high
+    citation: >
+      N-nitroso compounds are ICH M7 "cohort of concern"; IARC Monographs
+      Vol 17 (NDMA Group 2A, potent hepatocarcinogen, Ames-positive).
+  brenk_alkyl_sulfonate:
+    endpoints:
+      - endpoint: ames
+        severity: high
+    citation: >
+      Alkyl sulfonate esters are direct-acting SN2 mutagens (MMS/EMS);
+      Elder, Snodin & Teasdale, J Pharm Sci 2010;99:2948-2961; ICH M7(R2)
+      reactive-impurity guidance.
+
+  # ── Neurotoxicity: AChE inhibition ────────────────────────────────────
+  brenk_organophosphate:
+    endpoints:
+      - endpoint: neurotoxicity
+        severity: high
+    citation: >
+      Organophosphorus esters inhibit acetylcholinesterase; Fukuto,
+      Environ Health Perspect 1990;87:21-25.
+  brenk_organophosphorothioate:
+    endpoints:
+      - endpoint: neurotoxicity
+        severity: high
+    citation: >
+      Phosphorothioates bioactivate to oxon AChE inhibitors (e.g. parathion);
+      Fukuto, Environ Health Perspect 1990;87:21-25.
+
+  # ── Hepatotoxicity (dili): hydrazide / thioamide drug classes ─────────
+  brenk_hydrazine:
+    endpoints:
+      - endpoint: dili
+        severity: moderate
+    citation: >
+      Hydrazine/hydrazide drugs (isoniazid, hydralazine) carry a class DILI
+      signal via reactive metabolites; NIH LiverTox isoniazid drug record.
+  brenk_thioamide:
+    endpoints:
+      - endpoint: dili
+        severity: moderate
+    citation: >
+      Thioamide drugs (methimazole, ethionamide) carry a class DILI signal;
+      NIH LiverTox methimazole/ethionamide drug records.
+  brenk_thiourea:
+    endpoints:
+      - endpoint: dili
+        severity: moderate
+    citation: >
+      Thiourea derivatives (propylthiouracil) carry a class DILI signal,
+      incl. severe/fatal injury; NIH LiverTox propylthiouracil drug record.
+
+  # ── Skin sensitization: protein-reactive electrophiles ────────────────
+  surechembl_acrylamide:
+    endpoints:
+      - endpoint: skin_sensitization
+        severity: moderate
+    citation: >
+      (Meth)acrylates are established contact allergens (EU CLP harmonized
+      Skin Sens classification); Geukens & Goossens, Contact Dermatitis
+      2001;44:153-159.
+  brenk_michael_acceptor:
+    endpoints:
+      - endpoint: skin_sensitization
+        severity: moderate
+    citation: >
+      Michael acceptors haptenize via thiol conjugation — the mechanistic
+      basis of peptide-reactivity screening; Gerberick et al., Toxicol Sci
+      2004;81:332-343.
+  brenk_aldehyde:
+    endpoints:
+      - endpoint: skin_sensitization
+        severity: low
+    citation: >
+      Aldehydes form Schiff bases with protein amines; cinnamaldehyde is a
+      listed fragrance allergen in EU Regulation (EC) 1223/2009 Annex III.
+
+  # ── Respiratory: diisocyanate occupational asthma ─────────────────────
+  brenk_isocyanate:
+    endpoints:
+      - endpoint: respiratory_toxicity
+        severity: moderate
+    citation: >
+      Diisocyanates (TDI/MDI) are the leading cause of occupational asthma;
+      Mapp et al., Am J Respir Crit Care Med 2005;172:280-305; Redlich &
+      Karol, Int Immunopharmacol 2002;2:213-224. Mapped conservatively to
+      the respiratory_toxicity endpoint (RespiraTox) — the registry has no
+      dedicated respiratory-sensitization endpoint.
